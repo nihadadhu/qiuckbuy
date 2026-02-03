@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quikbuy/models/category_model.dart';
 import 'package:quikbuy/services/auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,12 +12,14 @@ class AuthProvider with ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   bool _isSignedUp = false;
+  List<CategoryModel> _categories = [];
 
   bool get isInitialized => _isInitialized;
   bool get isLoading => _isLoading;
   bool get isLoggedIn => _accessToken != null;
   String? get errorMessage => _errorMessage;
   bool get isSignedUp => _isSignedUp;
+  List<CategoryModel> get categories => _categories;
 
   Future<bool> login(String email, String password) async {
     _isLoading = true;
@@ -38,36 +41,43 @@ class AuthProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
- Future<bool> signup({
+Future<bool> signup({
   required String email,
   required String password,
   required String phone,
   required String fullname,
 }) async {
   _isLoading = true;
-  _errorMessage = null;
   notifyListeners();
 
-  final success = await _authService.signup(
+  final result = await _authService.signup(
     email: email,
     password: password,
     phone: phone,
     fullname: fullname,
   );
 
-  _isLoading = false;
+  if (result != null) {
+    final prefs = await SharedPreferences.getInstance();
 
-  if (success) {
+    _accessToken = result['accessToken'];
+
+    await prefs.setString("accessToken", result['accessToken']!);
+    await prefs.setString("refreshToken", result['refreshToken']!);
+
     _isSignedUp = true;
-  } else {
-    _errorMessage = "Signup failed. Please try again";
+    _isLoading = false;
+    notifyListeners();
+    return true;
   }
 
+  _isLoading = false;
   notifyListeners();
-  return success; 
+  return false;
 }
 
+  
+ 
 
   Future<void> loadToken() async {
     final prefs = await SharedPreferences.getInstance();

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class AuthService {
+  
   static const baseUri = "https://flutterapi-ai91.onrender.com/api/v1";
   Future<String?> login(String email, String password) async {
     try {
@@ -48,35 +49,49 @@ class AuthService {
       return false;
     }
   }
+Future<Map<String, String>?> signup({
+  required String email,
+  required String password,
+  required String phone,
+  required String fullname,
+}) async {
+  try {
+    final uri = Uri.parse("$baseUri/auth/signup");
 
-  Future<bool> signup({
-    required String email,
-    required String password,
-    required String phone,
-    required String fullname,
-  }) async {
-    try {
-      final uri = Uri.parse("$baseUri/auth/signup");
-      final response = await http.post(
-        uri,
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          'email': email,
-          'passwprd': password,
-          'phone': phone,
-          'fullname': fullname,
-        }),
-      );
-      log("signup status : ${response.statusCode}");
-      log("signup response : ${response.body}");
+    final response = await http.post(
+      uri,
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+      body: jsonEncode({
+        'email': email,
+        'password': password,
+        'phone': phone,
+        'fullname': fullname,
+      }),
+    );
 
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return true;
-      }
-      return false;
-    } catch (e) {
-      log("Err : $e");
-      return false;
+    log("signup status : ${response.statusCode}");
+    log("signup response : ${response.body}");
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      final decoded = jsonDecode(response.body);
+
+      final data = decoded['data'];
+
+      return {
+        "accessToken": data['accessToken'],
+        "refreshToken": data['refreshToken'],
+      };
     }
+
+    return null;
+  } catch (e) {
+    log("Signup error: $e");
+    return null;
   }
+}
+
+ 
 }

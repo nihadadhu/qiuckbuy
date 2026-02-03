@@ -78,10 +78,16 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton(
-                      onPressed: isLoading
-                          ? null
-                          : () async {
-                              if (!_formKey.currentState!.validate()) return;
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                  ),
+                  onPressed: isLoading
+                      ? null
+                      : () async {
+                          if (!_formKey.currentState!.validate()) return;
 
                               final auth = context.read<AuthProvider>();
 
@@ -120,7 +126,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             },
                       child: isLoading
                           ? const CircularProgressIndicator(color: Colors.white)
-                          : const Text("Sign Up"),
+                          : const Text("Sign Up",style: TextStyle(color: Colors.white,fontSize: 18,fontWeight: FontWeight.bold),),
                     ),
               ),
 

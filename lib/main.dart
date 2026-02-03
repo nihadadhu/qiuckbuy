@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:quikbuy/provider/category_provider.dart';
+import 'package:quikbuy/provider/product_provider.dart';
 import 'package:quikbuy/screens/login_screens.dart';
 import 'package:provider/provider.dart';
 import 'package:quikbuy/provider/auth_provdier.dart';
@@ -6,10 +8,12 @@ import 'package:quikbuy/provider/auth_provdier.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => AuthProvider()..loadToken(),
-      child: const MyApp(),
-    ),
+  MultiProvider(providers: [
+    ChangeNotifierProvider<AuthProvider>(create: (_)=> AuthProvider()..loadToken()),
+    ChangeNotifierProvider<CategoryProvider>(create: (_)=> CategoryProvider()),
+    ChangeNotifierProvider<ProductProvider>(create: (context) => ProductProvider()),
+  ],
+  child: MyApp(),)
   );
 }
 
@@ -21,7 +25,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Flutter Demo',
+      // title: 'Flutter Demo',
       theme: ThemeData(
        
        
